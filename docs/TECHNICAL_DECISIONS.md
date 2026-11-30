@@ -1,76 +1,334 @@
-# Technical decisions
+# Technical Decisions
 
-Updated 2026-11-30. The [assignment requirements](./ASSIGNMENT_REQUIREMENTS.md) take precedence over earlier frontend mock contracts.
+## Introduction
 
-## Preservation and scope
+While working on HMS 360, my main goal was to build a functional hospital dashboard that followed the provided Figma design and fulfilled the practical assignment requirements.
 
-The existing Next.js layout/components, NestJS app, nine Prisma models, synthetic demo accounts and initial migration were retained. Changes integrate real data and correct security/math; they do not recreate the frontend or add unrelated management pages. Existing Figma specifications and reference screenshots were not edited.
+I wanted the dashboard to work with actual database records rather than just displaying static values. I also focused on keeping the frontend and backend organized, protecting hospital data and making the application easy to set up and demonstrate.
 
-## Tenant security
+This document explains the main decisions I made during development and the areas I would improve if I had more time.
 
-All resource controllers require JWT and administrator guards. JWTs use HS256 with expiration; validation loads the current user and checks active status, hospital and role against signed claims. User/hospital identity is never taken from a query parameter. Unknown query fields are rejected (400); a foreign hospital's appointment ID returns 404 on reads and decisions.
+## 1. Choice of Technology
 
-Each hospital-owned relation uses a composite foreign key containing hospitalId. This prevents assigning another hospital's patient, doctor, department, user or appointment to a record. Tenant-leading date/status/reference indexes support the dashboard access paths. Composite keys protect relational integrity but do not isolate unrestricted SQL SELECTs: the API still has to scope every query. PostgreSQL RLS is a future defense-in-depth option.
+I used Next.js and React for the frontend because they provide a component-based approach to building interfaces. Since the dashboard contains several charts, tables and reusable cards, separating them into components made the frontend easier to maintain.
 
-The database role in this local demonstration is not a production least-privilege role. Admin data is unavailable to the seeded doctor role (403). User administration is not exposed.
+For the backend, I used NestJS because its module-based structure helps separate controllers, services, authentication and database operations. It also provides built-in support for validation, guards and dependency injection.
 
-## Dates and comparison periods
+I chose PostgreSQL because hospital data is relational. Patients, doctors, appointments, departments and transactions are connected, so a relational database was a suitable choice.
 
-All storage/query/display semantics use UTC. Input must be a real YYYY-MM-DD calendar date. The inclusive interval [from, to] becomes [from at midnight, midnight after to); no final-day records are lost. Both dates must be supplied or both omitted. Default is today plus the previous six dates; maximum duration is 366 days.
+Prisma helped me manage these relationships, write database queries and maintain database migrations without having to write raw SQL for every operation.
 
-The previous interval has identical duration and ends immediately before from. This avoids month-length and daylight-saving ambiguities. Frontend preset labels are calendar dates anchored to UTC.
+Using TypeScript on both sides also helped maintain consistent data types and catch errors during development.
 
-## Metric definitions where the assignment is underspecified
+## 2. Hospital-Level Data Isolation
 
-| Metric | Definition |
-|---|---|
-| Patients | Distinct patients with at least one non-cancelled appointment in the period, not registrations |
-| Appointments | All appointments scheduled within the period, including cancelled |
-| Doctors | Distinct doctors with non-cancelled appointments in the period |
-| Revenue/transactions | PAID USD transactions created in the period; PENDING/REFUNDED excluded |
-| New/returning | Per day, distinct qualifying patients; new on first-ever non-cancelled appointment day, returning later |
-| Gender | Same distinct patient population as patient KPI; MALE/FEMALE/OTHER/null retained |
-| Department count | Appointments scheduled in the period, all statuses |
-| Department revenue | Paid USD payment totals by explicit transaction department, independent of appointment joins |
-| Doctor list | Doctors with qualifying appointments in the selected dates; current availability flag |
-| Patient records | First five qualifying patients ordered by patient number, with latest qualifying appointment in the interval |
-| Reports/requests | Latest five report metadata/pending request records in the interval |
+One of the most important requirements was ensuring that an administrator from one hospital could not access another hospital's data.
 
-A patient seen on multiple days may be new on one day and returning on another; sum of daily counts can exceed distinct period patients. Multiple visits on the first day count as one new patient. History is queried without the selected date filter.
+I implemented this by associating hospital-owned records with a hospital ID.
 
-Cancelled appointments do not establish a first visit or count towards patient/gender/doctor populations. They remain in appointment workload/status counts. This choice is documented because the PDF does not prescribe cancellation semantics.
+When an administrator logs in, the backend validates their credentials and generates a JWT. For protected requests, the backend verifies the token and checks the current user's hospital, role and active status.
 
-Department payments are aggregated separately from appointment rows to prevent join multiplication. Nullable department attribution preserves legacy records; unattributedRevenue is returned explicitly. Prisma Decimal is used for accumulation, converted to JSON numbers only for presentation. Currency is deliberately single-currency USD to match the existing UI; no currency conversion is invented. The original schema's INR default remains for compatibility, but seed explicitly uses USD and dashboard excludes other currencies. A production billing write API would need an explicit currency policy.
+The hospital ID used in database queries comes from the authenticated user, not from a value supplied by the frontend.
 
-## Percentages and visuals
+For example, even if someone manually modifies an API request and tries to provide another hospital's ID, that value cannot override the authenticated user's hospital.
 
-Relative change: (current - previous) / abs(previous) × 100, rounded to two decimals. Previous=0/current=0 returns 0; previous=0/current≠0 returns null (“New,” neutral badge). Nonfinite inputs are rejected. Gender change is a **percentage-point** difference in share, not relative percentage growth.
+I also added composite foreign keys containing the hospital ID. This prevents invalid relationships, such as assigning a patient from Hospital A to an appointment belonging to Hospital B.
 
-The Figma's illustrative 69% + 56% was not reproduced. For two-gender seed data shares total approximately 100%; OTHER/unknown are included honestly when present. The existing semicircular gauge centers on actual patient count; it does not claim capacity. Daily KPI sparklines use database data. Empty populations display an empty state.
+These are two separate protections:
 
-## Authentication and client cache
+- Backend authorization controls which records a user can access.
+- Database constraints prevent inconsistent relationships between hospitals.
 
-Login normalizes email, validates password lengths including bcrypt's 72-byte limit, and returns access_token plus safe user fields. Passwords are bcrypt cost 12. Login has a 20-per-minute in-memory throttle. Server startup rejects weak placeholder JWT configuration. Tokens last eight hours by default.
+I did not implement PostgreSQL Row-Level Security. If this application were developed for actual hospital use, I would add it as another layer of protection.
 
-The existing sessionStorage approach is retained with a client-only route gate. Reload validates auth/me before mounting data hooks. Logout removes the token and cancels/clears TanStack Query; keys include hospitalId plus dates and filters. Late responses from a previous token are rejected. A 401 clears the session and navigates to login. There is no silent API-to-mock fallback.
+## 3. Authentication and Authorization
 
-For production, use TLS, suitable HttpOnly/Secure/SameSite cookies or a hardened BFF session, CSRF protection where applicable, restrictive CSP, refresh/revocation design, distributed throttling and security logging. Client route protection is convenience; backend authorization is the security boundary.
+I used JWT-based authentication because it provides a straightforward way to authenticate requests between a separate frontend and backend.
 
-## Persistent request decisions
+Passwords are hashed using bcrypt with a cost factor of 12. The original password is never stored directly in the database.
 
-Only REQUESTED appointments can transition to CONFIRMED or CANCELLED. An atomic conditional update inside a transaction prevents two decisions succeeding; visit status is updated with it. Foreign IDs return 404 and repeated transitions return 409. The frontend waits for success and invalidates data queries, rather than claiming a local-only state change is persisted.
+The backend validates the JWT signature and expiry, and checks the current user's details before allowing access to protected resources.
 
-Reports deliberately expose metadata with downloadable=false; no fabricated medical document is downloaded.
+NestJS guards are used to restrict dashboard endpoints to administrators. Although the database supports other roles, such as doctors and receptionists, their management interfaces are outside the current assignment scope.
 
-## Seed determinism
+On the frontend, the token is stored in sessionStorage. The application validates the session when the page reloads and clears it when the user logs out.
 
-Natural-key upserts preserve existing demo IDs and extend the original data. Each hospital has 150 patients/15 doctors/300 appointments over 60 dates including today. Fixed formulas determine names, dates, status, amounts and gender; SEED_DATE optionally fixes the anchor.
+I also clear cached dashboard data during logout so that information from one hospital is not displayed when another administrator logs in.
 
-Deterministic means stable clinical/demo content and cardinalities for a given anchor, not byte-identical database dumps: bcrypt salts and update timestamps can differ, and existing IDs are preserved. Running on a later day intentionally rolls demo dates forward. Re-seeding restores synthetic decisions and admin compatibility; it is not a production migration or import tool.
+For the current assignment, this approach is sufficient to demonstrate authentication and authorization. For a production application, I would improve session handling using secure HttpOnly cookies, token revocation, stronger security headers and additional authentication controls.
 
-## Scalability and outstanding work
+## 4. Database Design
 
-Date/page limits and indexes bound common queries; counts and lists use stable ordering and a repeatable-read pagination transaction. Historical first dates use scoped grouping. Daily KPI calculation currently operates on selected appointment/payment rows in memory, appropriate for the assignment dataset but not a million-row hospital. Next steps are indexed SQL aggregation, precomputed daily facts/first-visit data, explicit snapshot consistency across widgets, keyset pagination, and measured caching/invalidation.
+I organized the database around the Hospital model, with related users, patients, doctors, departments, appointments, visits, reports and transactions.
 
-No RLS/load/penetration testing, deployment or Docker validation is claimed. Backend dependency findings remain (see verification); resolving them requires separately tested major toolchain updates, not an unreviewed force-upgrade.
+I kept appointments and visits separate because they represent different activities. An appointment represents a scheduled interaction, while a visit represents the corresponding hospital encounter.
 
+Transactions are also stored separately so that revenue can be calculated independently of appointment counts.
+
+I retained the initial database migration and created an additional migration for stronger hospital-level relationships and department revenue attribution.
+
+This allowed me to improve the existing database structure without deleting the original migration or resetting the database.
+
+## 5. Date Range Filtering
+
+The dashboard contains multiple widgets that depend on the selected date range.
+
+I decided to handle date filtering on the backend rather than fetching every record and filtering it in the browser.
+
+This keeps the amount of transferred data smaller and ensures that all widgets follow consistent filtering rules.
+
+All date calculations use UTC. The selected start date is inclusive, and the query ends at midnight after the selected end date.
+
+For example, if the user selects November 1 to November 7, the database query includes records from the beginning of November 1 until, but not including, the beginning of November 8.
+
+This prevents records from the final selected day from being accidentally excluded.
+
+I also added date validation and a maximum date range of 366 days to avoid unnecessarily large requests.
+
+## 6. Dashboard Statistics
+
+Some calculations required additional decisions because the assignment did not define every possible situation.
+
+### Patient and Doctor Counts
+
+I count distinct patients and doctors involved in non-cancelled appointments within the selected date range.
+
+This avoids counting the same person multiple times simply because they have several appointments.
+
+Cancelled appointments are excluded from patient and doctor participation statistics but remain included in the total appointment count.
+
+### New and Returning Patients
+
+A patient is considered new on the day of their first-ever non-cancelled appointment.
+
+If the patient has already attended an appointment before the selected date range, they are considered returning.
+
+I check the patient's complete appointment history rather than only the selected period. Otherwise, an existing patient could incorrectly appear as new whenever the date filter changes.
+
+Multiple appointments on the same day count as one patient for that day's statistics.
+
+### Revenue
+
+Revenue is calculated from paid transactions rather than the number of appointments.
+
+Pending and refunded transactions are excluded.
+
+I used USD for the dashboard because it matches the provided design and seeded transaction data. Transactions in other currencies are not combined into the USD total.
+
+Department revenue is calculated separately from appointment counts to avoid counting the same transaction multiple times through database joins.
+
+### Gender Distribution
+
+Gender percentages are calculated from the actual qualifying patient population.
+
+I did not use fixed percentages from the Figma design because the dashboard values should reflect the database records.
+
+If no patients exist in the selected period, the application displays an appropriate empty state.
+
+### Doctor Availability
+
+The doctor list respects the selected date range and department filters.
+
+Availability represents the doctor's current availability status rather than an assumed historical status.
+
+## 7. Percentage Change Calculation
+
+The dashboard compares the selected date range with the immediately preceding date range of the same duration.
+
+For example, if the selected period contains seven days, it is compared with the previous seven days.
+
+The calculation is:
+
+```text
+Percentage Change =
+((Current Value - Previous Value) / abs(Previous Value)) × 100
+```
+
+One important situation is when the previous value is zero.
+
+Dividing by zero would produce an invalid result, so I handled it separately.
+
+| Previous Value | Current Value | Result |
+|---:|---:|---|
+| 100 | 120 | +20% |
+| 100 | 80 | -20% |
+| 0 | 0 | 0% |
+| 0 | 20 | New |
+
+When the previous value is zero and the current value is positive, the API returns null for the percentage change and the frontend displays “New.”
+
+This is more meaningful than displaying infinity or an arbitrary percentage.
+
+## 8. Frontend and API Integration
+
+I used TanStack Query to manage API requests, caching, loading states and query invalidation.
+
+Since the dashboard contains multiple independent widgets, this makes it easier to fetch and update data without managing every request manually.
+
+The query keys include the hospital, selected dates and relevant filters. When the date range changes, the affected queries retrieve the corresponding data.
+
+I also included loading, error and empty states because a dashboard should not assume that every API request will succeed or that every date range will contain records.
+
+Mock data is disabled by default. If the backend fails, the frontend displays an error rather than silently replacing real data with mock values.
+
+## 9. Appointment Request Management
+
+I implemented appointment request approval and rejection as actual database operations rather than frontend-only changes.
+
+Only appointments with a requested status can be approved or rejected.
+
+The backend performs a conditional update inside a database transaction. This helps prevent two requests from successfully changing the same appointment at the same time.
+
+The associated visit status is updated within the same transaction.
+
+After a successful operation, the frontend refreshes the affected dashboard data.
+
+This keeps the database and user interface consistent.
+
+## 10. Data Seeding
+
+I created two independent synthetic hospital datasets to demonstrate hospital-level isolation.
+
+Each hospital contains 150 patients, 15 doctors, 300 appointments and related records.
+
+The data covers a rolling 60-day period so that dashboard filters and comparison statistics can be tested.
+
+The seed uses upsert operations based on stable identifiers. This helps prevent duplicate records when the seed is executed again.
+
+However, re-seeding can restore demonstration passwords and appointment decisions, so it should only be used with development or dedicated demonstration databases.
+
+I did not use real patient information.
+
+## 11. Testing
+
+I included unit, integration and browser-based end-to-end tests to verify different parts of the application.
+
+The tests cover areas such as:
+
+- Authentication and authorization.
+- Hospital-level data isolation.
+- Date-range validation.
+- Dashboard calculations.
+- Appointment filtering and pagination.
+- Appointment request decisions.
+- Frontend dashboard behavior.
+
+The backend integration tests use PostgreSQL rather than relying entirely on mocked database responses.
+
+I also verified that both applications could complete their production builds.
+
+The detailed test results are documented in [Full Stack Verification](./FULL_STACK_VERIFICATION.md).
+
+## 12. Deployment
+
+Although the assignment mainly required a GitHub repository and setup instructions, I also deployed the application so that it could be reviewed without installing everything locally.
+
+I used an AWS EC2 t3.small instance running Ubuntu 24.04 LTS.
+
+Both the Next.js frontend and NestJS backend run on the same instance, along with PostgreSQL.
+
+I chose this architecture because it was sufficient for a small demonstration application and avoided the additional cost and complexity of managing multiple cloud services.
+
+I used systemd to manage the frontend and backend processes. This allows the applications to start automatically after a server reboot and restart after a failure.
+
+Caddy acts as the reverse proxy. It routes API requests to the backend and other requests to the frontend. It also handles HTTPS certificate management.
+
+I configured an Elastic IP and connected my domain through Namecheap DNS.
+
+During deployment, I encountered a few issues:
+
+- The initial Node.js installation provided version 18, which was incompatible with some project dependencies. I installed Node.js 24 to match the development requirements.
+- The EC2 instance had limited RAM, so I configured 4 GB of swap memory before building the frontend.
+- The initial seed command did not match the available npm script. I used Prisma's configured database seed command instead.
+- A duplicate Caddy site definition caused configuration validation to fail. I corrected the configuration and successfully reloaded Caddy.
+- Temporary HTTP Basic Authentication conflicted with the application's JWT authentication. I removed it and retained the application's existing login system.
+
+The application is now hosted at:
+
+https://hms360.chiragvasava.me
+
+The hosted login has been tested successfully.
+
+## 13. Security Considerations
+
+I implemented several security measures within the scope of the assignment:
+
+- bcrypt password hashing.
+- JWT signature and expiry validation.
+- Role-based authorization.
+- Hospital-scoped database queries.
+- Composite foreign keys for tenant relationships.
+- Request and query validation.
+- Login rate limiting.
+- Environment-based secret configuration.
+- HTTPS for the hosted application.
+- Private internal application and database ports.
+
+I also configured the hosted demonstration accounts separately from the publicly documented local seed credentials.
+
+However, I would not consider the application ready for real hospital operations. It would require a more detailed security review, stronger session management, auditing, monitoring and compliance considerations.
+
+The previous dependency audit reported unresolved backend vulnerabilities. The available automated fixes involve major dependency upgrades, so I avoided applying them without compatibility testing.
+
+## 14. What I Would Improve With More Time
+
+### Database Query Performance
+
+The current dashboard calculations work well with the demonstration dataset.
+
+However, if a hospital had millions of appointments, loading appointment records into the application for aggregation would become inefficient.
+
+I would move more calculations into PostgreSQL using optimized aggregate queries, review indexes using EXPLAIN ANALYZE and consider precomputed daily statistics.
+
+I would also perform load testing before introducing caching or other performance optimizations.
+
+### Additional User Roles
+
+Currently, the dashboard is restricted to administrators.
+
+I would introduce more detailed permissions for receptionists, doctors and nurses.
+
+For example, a receptionist could manage appointments and patient registrations but would not have access to revenue or financial transactions.
+
+I would implement these restrictions on the backend, not just by hiding frontend buttons.
+
+### Stronger Security
+
+I would add PostgreSQL Row-Level Security, improve session handling, introduce token revocation, strengthen rate limiting and maintain audit logs for sensitive operations.
+
+I would also resolve the outstanding dependency vulnerabilities through tested upgrades.
+
+### Production Infrastructure
+
+For a larger application, I would consider separating the application and database infrastructure.
+
+A managed PostgreSQL service, automated backups, centralized monitoring, CI/CD and deployment rollback mechanisms would make the system easier to operate and maintain.
+
+The current single-instance deployment is appropriate for the assignment but does not provide high availability.
+
+### Additional Hospital Features
+
+With more time, I would implement the remaining hospital-management features, including:
+
+- Patient registration and management.
+- Doctor scheduling.
+- Department management.
+- Medical report storage and controlled downloads.
+- Billing and transaction management.
+- Notifications and search.
+
+These features were not necessary for the current dashboard assignment, so I focused on completing the required functionality first.
+
+### Additional Testing
+
+I would expand the test coverage to include larger datasets, concurrent requests, security testing, accessibility checks and more browser/device combinations.
+
+I would also introduce automated visual comparison tests to measure how closely the frontend matches the original Figma design.
+
+## Conclusion
+
+My main priority was to deliver a working full-stack dashboard rather than only recreating the visual design.
+
+The project helped me work through database relationships, authentication, hospital-level data isolation, API development, dashboard calculations, frontend integration, testing and cloud deployment.
+
+I kept the implementation focused on the assignment requirements while documenting the areas that would need further work for a larger or production-level hospital management system.
