@@ -1,11 +1,40 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client-js"
+}
 
-enum UserRole { ADMIN DOCTOR RECEPTIONIST NURSE }
-enum AppointmentStatus { REQUESTED CONFIRMED COMPLETED CANCELLED }
-enum VisitStatus { WAITING IN_PROGRESS COMPLETED CANCELLED }
-enum PaymentStatus { PENDING PAID REFUNDED }
-enum Gender { MALE FEMALE OTHER }
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  DOCTOR
+  RECEPTIONIST
+  NURSE
+}
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+enum VisitStatus {
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
 
 model Hospital {
   id String @id @default(uuid())

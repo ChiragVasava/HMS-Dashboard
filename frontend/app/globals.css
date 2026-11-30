@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@800&family=DM+Sans:wght@500&display=swap');
-
 :root {
   /* Canvas / Layout */
   --canvas-bg: #EEF2F7;
@@ -85,12 +83,6 @@
   --font-dm-sans: 'DM Sans', sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
 html, body {
   height: 100%;
 }
@@ -98,7 +90,7 @@ html, body {
 body {
   background-color: var(--canvas-bg);
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

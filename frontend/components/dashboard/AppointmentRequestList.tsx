@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Calendar, Clock, Check, X } from 'lucide-react';
+import { Calendar, Clock, Check, CircleX } from 'lucide-react';
 import DashboardCard from '@/components/ui/DashboardCard';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { AppointmentRequest } from '@/lib/types';
@@ -18,69 +18,68 @@ interface AppointmentRequestListProps {
 
 export default function AppointmentRequestList({ requests }: AppointmentRequestListProps) {
   return (
-    <DashboardCard title="Appointment Request" actionLabel="All Appointments" noPadding>
-      <ul>
-        {requests.map((req, i) => (
-          <li
-            key={req.id}
-            className="flex items-center gap-3 px-5"
-            style={{
-              paddingTop: i === 0 ? '16px' : '12px',
-              paddingBottom: '12px',
-              borderBottom: i < requests.length - 1 ? '1px solid #E2E8F0' : 'none',
-            }}
-          >
-            {/* Avatar */}
-            <div
-              className="shrink-0 flex items-center justify-center rounded-[5px] text-white text-sm font-semibold"
+    <DashboardCard title="Appointment Request" actionLabel="All Appointments" noPadding className="h-full">
+      <div className="px-5 py-2">
+        <ul>
+          {requests.map((req, i) => (
+            <li
+              key={req.id}
+              className="flex items-center gap-3 py-3"
               style={{
-                width: '40px',
-                height: '40px',
-                backgroundColor: avatarColors[i % avatarColors.length],
+                borderBottom: i < requests.length - 1 ? '1px solid #F1F5F9' : 'none',
               }}
             >
-              {getInitials(req.patientName)}
-            </div>
-
-            {/* Name */}
-            <div className="flex-1 min-w-0">
+              {/* Avatar */}
               <div
-                className="text-[#0F172A] font-semibold truncate"
-                style={{ fontSize: '14px', lineHeight: '21px' }}
+                className="shrink-0 flex items-center justify-center rounded-[6px] text-white text-xs font-semibold"
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  backgroundColor: avatarColors[i % avatarColors.length],
+                }}
               >
-                {req.patientName}
+                {getInitials(req.patientName)}
               </div>
-              {/* Date & time */}
-              <div className="flex items-center gap-2 mt-0.5">
-                <Calendar size={12} className="text-[#475569] shrink-0" />
-                <span className="text-[#475569]" style={{ fontSize: '13px' }}>{req.date}</span>
-                <span className="text-[#E2E8F0]">|</span>
-                <Clock size={12} className="text-[#475569] shrink-0" />
-                <span className="text-[#475569]" style={{ fontSize: '13px' }}>{req.time}</span>
+
+              {/* Name & Date/Time */}
+              <div className="flex-1 min-w-0">
+                <div
+                  className="text-[#0F172A] font-semibold truncate"
+                  style={{ fontSize: '14px', lineHeight: '20px' }}
+                >
+                  {req.patientName}
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5 text-[#475569]">
+                  <Calendar size={12} className="shrink-0 text-[#64748B]" />
+                  <span style={{ fontSize: '12px' }}>{req.date}</span>
+                  <span className="text-[#CBD5E1] mx-0.5">|</span>
+                  <Clock size={12} className="shrink-0 text-[#64748B]" />
+                  <span style={{ fontSize: '12px' }}>{req.time}</span>
+                </div>
               </div>
-            </div>
 
-            {/* Department badge */}
-            <StatusBadge status={req.department} className="shrink-0" />
+              {/* Department badge */}
+              <StatusBadge status={req.department} className="shrink-0" />
 
-            {/* Action buttons */}
-            <div className="flex gap-2 shrink-0">
-              <button
-                className="w-8 h-8 rounded-[5px] bg-[#EEF2F7] flex items-center justify-center hover:bg-[#FBECEA] transition-colors"
-                title="Reject"
-              >
-                <X size={14} className="text-[#B71C1C]" />
-              </button>
-              <button
-                className="w-8 h-8 rounded-[5px] bg-[#EEF2F7] flex items-center justify-center hover:bg-[#EEF9F1] transition-colors"
-                title="Approve"
-              >
-                <Check size={14} className="text-[#09800F]" />
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+              {/* Action buttons */}
+              <div className="flex items-center gap-2 shrink-0 ml-1">
+                <button
+                  className="w-8 h-8 rounded-[6px] bg-[#F1F5F9] flex items-center justify-center hover:bg-[#FBECEA] hover:text-[#B71C1C] text-[#334155] transition-colors cursor-pointer"
+                  title="Reject"
+                >
+                  <CircleX size={15} strokeWidth={1.75} />
+                </button>
+                <button
+                  className="w-8 h-8 rounded-[6px] bg-[#F1F5F9] flex items-center justify-center hover:bg-[#EEF9F1] hover:text-[#09800F] text-[#334155] transition-colors cursor-pointer"
+                  title="Approve"
+                >
+                  <Check size={15} strokeWidth={2} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </DashboardCard>
   );
 }

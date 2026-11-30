@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Manrope } from 'next/font/google';
+import { Inter, Manrope, DM_Sans } from 'next/font/google';
 import './globals.css';
 import QueryProvider from '@/components/QueryProvider';
 import { DateRangeProvider } from '@/lib/context/DateRangeContext';
@@ -17,6 +17,13 @@ const manrope = Manrope({
   display: 'swap',
 });
 
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  weight: ['500'],
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'HMS 360 — Hospital Management System',
   description: 'Complete hospital management dashboard',
@@ -28,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${inter.variable} ${manrope.variable} ${dmSans.variable}`}>
       <body style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
         <QueryProvider>
           <DateRangeProvider>

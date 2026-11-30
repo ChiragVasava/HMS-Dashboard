@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import {
-  LayoutDashboard,
+  LayoutGrid,
   ShoppingCart,
   ChevronDown,
   Package,
@@ -19,11 +19,10 @@ interface NavItem {
   icon: React.ElementType;
   active?: boolean;
   expandable?: boolean;
-  href?: string;
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', icon: LayoutDashboard, active: true },
+  { label: 'Dashboard', icon: LayoutGrid, active: true },
   { label: 'Patient management', icon: ShoppingCart, expandable: true },
   { label: 'OPD management', icon: Package, expandable: true },
   { label: 'IPD management', icon: PackageOpen, expandable: true },
@@ -42,27 +41,31 @@ export default function AppSidebar() {
       style={{ width: collapsed ? '64px' : '240px' }}
     >
       {/* Brand Header */}
-      <div className="px-5 py-4 flex items-center gap-3 border-b border-[#E2E8F0]" style={{ minHeight: '72px' }}>
-        {/* Logo mark */}
-        <div className="relative shrink-0">
-          <div
-            className="w-[31px] h-[31px] rounded-sm bg-[#172554] flex items-center justify-center"
-          >
-            <span className="text-white text-[10px] font-bold">H</span>
-          </div>
-          <div className="absolute -top-[2px] -right-[2px] w-[8.5px] h-[8.5px] rounded-full bg-[#F97316]" />
+      <div className="px-5 pt-5 pb-4 flex items-center gap-2.5">
+        {/* Medical Cross Logo Mark + Orange Dot */}
+        <div className="relative shrink-0 w-[30px] h-[30px] flex items-center justify-center">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M10.5 3C10.5 2.17157 11.1716 1.5 12 1.5H16C16.8284 1.5 17.5 2.17157 17.5 3V10.5H25C25.8284 10.5 26.5 11.1716 26.5 12V16C26.5 16.8284 25.8284 17.5 25 17.5H17.5V25C17.5 25.8284 16.8284 26.5 16 26.5H12C11.1716 26.5 10.5 25.8284 10.5 25V17.5H3C2.17157 17.5 1.5 16.8284 1.5 16V12C1.5 11.1716 2.17157 10.5 3 10.5H10.5V3Z"
+              fill="#172554"
+            />
+          </svg>
+          <span className="absolute -top-0.5 -right-0.5 w-[8px] h-[8px] rounded-full bg-[#F97316]" />
         </div>
         {!collapsed && (
           <div>
-            <div
-              className="text-[#1A1A1A] leading-none"
-              style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: '20px' }}
-            >
-              HMS 360
+            <div className="flex items-start gap-0.5">
+              <span
+                className="text-[#0F172A] leading-none tracking-tight"
+                style={{ fontFamily: 'var(--font-manrope), Manrope, sans-serif', fontWeight: 800, fontSize: '20px' }}
+              >
+                HMS 360
+              </span>
+              <span className="text-[9px] text-[#475569] leading-none mt-0.5">®</span>
             </div>
             <div
-              className="text-[#334155] mt-[2px] tracking-[0.08em]"
-              style={{ fontFamily: '"DM Sans", sans-serif', fontWeight: 500, fontSize: '6.9px' }}
+              className="text-[#475569] mt-[3px] tracking-[0.14em]"
+              style={{ fontFamily: 'var(--font-dm-sans), "DM Sans", sans-serif', fontWeight: 500, fontSize: '7.5px' }}
             >
               HOSPITAL MANAGEMENT
             </div>
@@ -71,46 +74,47 @@ export default function AppSidebar() {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-4 py-4 overflow-y-auto">
+      <nav className="flex-1 px-4 py-3 overflow-y-auto">
         {!collapsed && (
           <div
-            className="mb-3 px-1 text-[#7E8299] uppercase tracking-[0.1em]"
-            style={{ fontFamily: '"Segoe UI", sans-serif', fontWeight: 600, fontSize: '12px' }}
+            className="mb-3 px-2 text-[#7E8299] uppercase tracking-[0.06em]"
+            style={{ fontWeight: 600, fontSize: '11.5px' }}
           >
             MENU
           </div>
         )}
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <li key={item.label}>
                 <button
-                  className={`w-full flex items-center gap-2 rounded-[8px] transition-colors ${
+                  className={`w-full flex items-center gap-2.5 rounded-[8px] transition-colors cursor-pointer ${
                     item.active
                       ? 'bg-[#172554] text-white'
                       : 'text-[#707D97] hover:bg-[#EEF2F7]'
-                  } ${collapsed ? 'justify-center px-3 py-2' : 'px-3 py-2'}`}
+                  } ${collapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'}`}
                   title={collapsed ? item.label : undefined}
                 >
                   <Icon
-                    size={18}
-                    className={item.active ? 'text-white' : 'text-[#707D97]'}
+                    size={17}
+                    strokeWidth={1.8}
+                    className={item.active ? 'text-white shrink-0' : 'text-[#707D97] shrink-0'}
                   />
                   {!collapsed && (
                     <>
                       <span
                         className="flex-1 text-left truncate"
                         style={{
-                          fontSize: '14px',
-                          fontWeight: item.active ? 700 : 500,
+                          fontSize: '13.5px',
+                          fontWeight: item.active ? 600 : 500,
                           lineHeight: '20px',
                         }}
                       >
                         {item.label}
                       </span>
                       {item.expandable && (
-                        <ChevronDown size={14} className={item.active ? 'text-white' : 'text-[#707D97]'} />
+                        <ChevronDown size={14} className={item.active ? 'text-white' : 'text-[#94A3B8]'} />
                       )}
                     </>
                   )}
@@ -124,7 +128,7 @@ export default function AppSidebar() {
       {/* Collapse toggle */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-[72px] w-6 h-6 bg-white border border-[#E2E8F0] rounded-[4px] flex items-center justify-center shadow-sm z-50"
+        className="absolute -right-3 top-[92px] w-6 h-6 bg-white border border-[#E2E8F0] rounded-[4px] flex items-center justify-center shadow-xs z-50 cursor-pointer hover:bg-[#F8FAFC]"
         title={collapsed ? 'Expand' : 'Collapse'}
       >
         <ChevronLeft

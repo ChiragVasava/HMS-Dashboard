@@ -8,7 +8,6 @@ import {
   YAxis,
   CartesianGrid,
   ResponsiveContainer,
-  Legend,
   Tooltip,
 } from 'recharts';
 import DashboardCard from '@/components/ui/DashboardCard';
@@ -20,41 +19,38 @@ interface PatientStatisticsChartProps {
 
 export default function PatientStatisticsChart({ data }: PatientStatisticsChartProps) {
   return (
-    <DashboardCard
-      title="Patients Statistics"
-      actionLabel="View All"
-      headerExtra={
-        <div className="text-[#334155] ml-2" style={{ fontSize: '14px', fontWeight: 400 }}>
-          Total No of Patients : <span className="font-semibold text-[#0F172A]">{data.totalPatients}</span>
+    <DashboardCard title="Patients Statistics" actionLabel="View All" className="h-full">
+      {/* Subheader + Legend */}
+      <div className="flex items-center justify-between mb-5">
+        <div className="text-[#0F172A] font-semibold" style={{ fontSize: '14px' }}>
+          Total No of Patients : {data.totalPatients}
         </div>
-      }
-    >
-      {/* Legend */}
-      <div className="flex items-center gap-4 mb-4">
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-sm bg-[#1F6DB2]" />
-          <span className="text-[#334155]" style={{ fontSize: '13px' }}>New Patients</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-sm bg-[#BCD3E8]" />
-          <span className="text-[#334155]" style={{ fontSize: '13px' }}>Old Patients</span>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#1F6DB2] inline-block" />
+            <span className="text-[#334155]" style={{ fontSize: '12.5px' }}>New Patients</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#BCD3E8] inline-block" />
+            <span className="text-[#334155]" style={{ fontSize: '12.5px' }}>Old Patients</span>
+          </div>
         </div>
       </div>
 
-      <div style={{ height: '280px' }}>
+      <div style={{ height: '265px' }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data.daily}
-            barSize={22}
-            barGap={2}
-            margin={{ top: 5, right: 5, bottom: 5, left: 5 }}
+            barSize={20}
+            margin={{ top: 5, right: 8, bottom: 0, left: -18 }}
           >
-            <CartesianGrid vertical={false} stroke="#E2E8F0" strokeDasharray="0" />
+            <CartesianGrid vertical={false} stroke="#E2E8F0" />
             <XAxis
               dataKey="date"
               axisLine={false}
               tickLine={false}
               tick={{ fill: '#475569', fontSize: 12 }}
+              dy={6}
             />
             <YAxis
               domain={[0, 100]}
@@ -72,7 +68,7 @@ export default function PatientStatisticsChart({ data }: PatientStatisticsChartP
               }}
             />
             <Bar dataKey="newPatients" name="New Patients" stackId="a" fill="#1F6DB2" radius={[0, 0, 0, 0]} />
-            <Bar dataKey="oldPatients" name="Old Patients" stackId="a" fill="#BCD3E8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="oldPatients" name="Old Patients" stackId="a" fill="#BCD3E8" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
