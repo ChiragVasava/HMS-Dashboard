@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
+import { useRouter } from 'next/navigation';
 import {
   LayoutGrid,
   ShoppingCart,
@@ -13,16 +14,19 @@ import {
   Settings,
   ChevronLeft,
 } from 'lucide-react';
+import { useSidebar } from '@/lib/context/SidebarContext';
+import { useToast } from '@/lib/context/ToastContext';
 
 interface NavItem {
   label: string;
   icon: React.ElementType;
   active?: boolean;
   expandable?: boolean;
+  href?: string;
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', icon: LayoutGrid, active: true },
+  { label: 'Dashboard', icon: LayoutGrid, active: true, href: '/dashboard' },
   { label: 'Patient management', icon: ShoppingCart, expandable: true },
   { label: 'OPD management', icon: Package, expandable: true },
   { label: 'IPD management', icon: PackageOpen, expandable: true },
@@ -33,7 +37,17 @@ const navItems: NavItem[] = [
 ];
 
 export default function AppSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+  const { collapsed, toggle } = useSidebar();
+  const { showToast } = useToast();
+  const router = useRouter();
+
+  function handleNavClick(item: NavItem) {
+    if (item.href) {
+      router.push(item.href);
+      return;
+    }
+    showToast(`"${item.label}" module is not implemented (outside dashboard assignment scope).`, 'info');
+  }
 
   return (
     <aside
@@ -86,15 +100,23 @@ export default function AppSidebar() {
         <ul className="space-y-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
+            const isImplemented = Boolean(item.href);
             return (
               <li key={item.label}>
                 <button
+                  type="button"
+                  onClick={() => handleNavClick(item)}
+                  aria-disabled={!isImplemented}
                   className={`w-full flex items-center gap-2.5 rounded-[8px] transition-colors cursor-pointer ${
                     item.active
                       ? 'bg-[#172554] text-white'
-                      : 'text-[#707D97] hover:bg-[#EEF2F7]'
+                      : 'text-[#707D97] hover:bg-[#EEF2F7] opacity-85'
                   } ${collapsed ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'}`}
-                  title={collapsed ? item.label : undefined}
+                  title={
+                    isImplemented
+                      ? item.label
+                      : `${item.label} (Not implemented — static sidebar)`
+                  }
                 >
                   <Icon
                     size={17}
@@ -106,7 +128,7 @@ export default function AppSidebar() {
                       <span
                         className="flex-1 text-left truncate"
                         style={{
-                          fontSize: '13.5px',
+                          fontSize: '13px',
                           fontWeight: item.active ? 600 : 500,
                           lineHeight: '20px',
                         }}
@@ -127,9 +149,12 @@ export default function AppSidebar() {
 
       {/* Collapse toggle */}
       <button
-        onClick={() => setCollapsed(!collapsed)}
+        type="button"
+        onClick={toggle}
         className="absolute -right-3 top-[92px] w-6 h-6 bg-white border border-[#E2E8F0] rounded-[4px] flex items-center justify-center shadow-xs z-50 cursor-pointer hover:bg-[#F8FAFC]"
-        title={collapsed ? 'Expand' : 'Collapse'}
+        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-expanded={!collapsed}
       >
         <ChevronLeft
           size={12}

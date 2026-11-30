@@ -6,6 +6,7 @@ import { GenderSplit } from '@/lib/types';
 
 interface PatientVisitsGaugeProps {
   data: GenderSplit;
+  onViewAll?: () => void;
 }
 
 /**
@@ -94,12 +95,12 @@ function SegmentedGauge({ percent, maleShare }: { percent: number; maleShare: nu
   );
 }
 
-export default function PatientVisitsGauge({ data }: PatientVisitsGaugeProps) {
+export default function PatientVisitsGauge({ data, onViewAll }: PatientVisitsGaugeProps) {
   const maleShare =
     data.total > 0 ? data.male.count / data.total : 0.65;
 
   return (
-    <DashboardCard title="Patient Visits" actionLabel="View All" className="h-full">
+    <DashboardCard title="Patient Visits" actionLabel="View All" onAction={onViewAll} className="h-full">
       <div className="flex flex-col justify-between h-full">
         {/* Gauge */}
         <div className="flex justify-center pt-2 pb-4">

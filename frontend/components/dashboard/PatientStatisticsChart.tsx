@@ -15,11 +15,12 @@ import { PatientStats } from '@/lib/types';
 
 interface PatientStatisticsChartProps {
   data: PatientStats;
+  onViewAll?: () => void;
 }
 
-export default function PatientStatisticsChart({ data }: PatientStatisticsChartProps) {
+export default function PatientStatisticsChart({ data, onViewAll }: PatientStatisticsChartProps) {
   return (
-    <DashboardCard title="Patients Statistics" actionLabel="View All" className="h-full">
+    <DashboardCard title="Patients Statistics" actionLabel="View All" onAction={onViewAll} className="h-full">
       {/* Subheader + Legend */}
       <div className="flex items-center justify-between mb-5">
         <div className="text-[#0F172A] font-semibold" style={{ fontSize: '14px' }}>

@@ -7,11 +7,12 @@ import { TopDepartments } from '@/lib/types';
 
 interface DepartmentDonutChartProps {
   data: TopDepartments;
+  onAllDepartments?: () => void;
 }
 
-export default function DepartmentDonutChart({ data }: DepartmentDonutChartProps) {
+export default function DepartmentDonutChart({ data, onAllDepartments }: DepartmentDonutChartProps) {
   return (
-    <DashboardCard title="Top Departments" actionLabel="All Departments" noPadding className="h-full">
+    <DashboardCard title="Top Departments" actionLabel="All Departments" onAction={onAllDepartments} noPadding className="h-full">
       <div className="p-5 flex flex-col justify-between h-full gap-4">
         <div className="flex items-center gap-6">
           {/* Donut chart */}

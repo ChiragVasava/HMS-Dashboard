@@ -3,6 +3,8 @@ import { Inter, Manrope, DM_Sans } from 'next/font/google';
 import './globals.css';
 import QueryProvider from '@/components/QueryProvider';
 import { DateRangeProvider } from '@/lib/context/DateRangeContext';
+import { SidebarProvider } from '@/lib/context/SidebarContext';
+import { ToastProvider } from '@/lib/context/ToastContext';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -39,7 +41,11 @@ export default function RootLayout({
       <body style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
         <QueryProvider>
           <DateRangeProvider>
-            {children}
+            <SidebarProvider>
+              <ToastProvider>
+                {children}
+              </ToastProvider>
+            </SidebarProvider>
           </DateRangeProvider>
         </QueryProvider>
       </body>

@@ -75,6 +75,9 @@ frontend/
 | `LatestAppointmentsTable` | `components/dashboard/LatestAppointmentsTable.tsx` | `appointments, total, page, limit, onPageChange, onStatusFilter, statusFilter` |
 | `DashboardCard` | `components/ui/DashboardCard.tsx` | `title, actionLabel?, children, noPadding?` |
 | `StatusBadge` | `components/ui/StatusBadge.tsx` | `status: AppointmentStatus \| DepartmentBadgeColor` |
+| `SidebarContext` | `lib/context/SidebarContext.tsx` | `collapsed`, `toggle()` |
+| `ToastContext` | `lib/context/ToastContext.tsx` | `showToast(message, variant)` |
+| `WidgetErrorState` / `WidgetEmptyState` | `components/ui/WidgetStates.tsx` | `title, message?, onRetry?` |
 | `Pagination` | `components/ui/Pagination.tsx` | `page, total, limit, onPageChange` |
 
 ---

@@ -7,11 +7,12 @@ import { PatientRecord } from '@/lib/types';
 
 interface PatientRecordTableProps {
   records: PatientRecord[];
+  onViewAll?: () => void;
 }
 
-export default function PatientRecordTable({ records }: PatientRecordTableProps) {
+export default function PatientRecordTable({ records, onViewAll }: PatientRecordTableProps) {
   return (
-    <DashboardCard title="Patient Record" actionLabel="View All" noPadding className="h-full">
+    <DashboardCard title="Patient Record" actionLabel="View All" onAction={onViewAll} noPadding className="h-full">
       <div className="p-5">
         <div className="border border-[#E2E8F0] rounded-[12px] overflow-hidden">
           <table className="w-full border-collapse">

@@ -76,6 +76,8 @@
 - [x] `docs/design-reference/color-and-typo.png` — brand reference screenshot
 - [x] `docs/FRONTEND_HANDOFF.md` — full integration guide
 - [x] `docs/FRONTEND_PROGRESS.md` — this file
+- [x] `docs/FRONTEND_VERIFICATION.md` — complete functionality audit & browser verification report
+- [x] `docs/design-reference/implemented-dashboard.png` — verified browser screenshot at 1440px
 
 ### Build Verification
 - [x] `npx tsc --noEmit` — 0 TypeScript errors

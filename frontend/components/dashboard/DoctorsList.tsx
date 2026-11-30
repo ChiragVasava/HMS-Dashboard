@@ -13,11 +13,12 @@ const avatarColors = ['#1F6DB2', '#E65100', '#6A1B9A', '#00796B', '#CC25B0'];
 
 interface DoctorsListProps {
   doctors: Doctor[];
+  onViewAll?: () => void;
 }
 
-export default function DoctorsList({ doctors }: DoctorsListProps) {
+export default function DoctorsList({ doctors, onViewAll }: DoctorsListProps) {
   return (
-    <DashboardCard title="Doctors" actionLabel="View All" noPadding>
+    <DashboardCard title="Doctors" actionLabel="View All" onAction={onViewAll} noPadding className="h-full">
       <ul>
         {doctors.map((doc, i) => (
           <li

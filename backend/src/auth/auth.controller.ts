@@ -7,8 +7,8 @@ class LoginDto {
   @IsString() @MinLength(8) password!: string;
 }
 
-@Controller('auth')
+@Controller('v1/auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
-  @Post('login') login(@Body() dto: LoginDto) { return this.auth.login(dto.email, dto.password); }
+  @Post('login') async login(@Body() dto: LoginDto) { const result = await this.auth.login(dto.email, dto.password); return { access_token: result.accessToken, user: { ...result.user, role: result.user.role.toLowerCase(), avatar: null } }; }
 }
