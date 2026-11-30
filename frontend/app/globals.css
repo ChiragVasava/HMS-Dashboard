@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@800&family=DM+Sans:wght@500&display=swap');
+
+:root {
+  /* Canvas / Layout */
+  --canvas-bg: #EEF2F7;
+  --card-surface: #FFFFFF;
+  --sidebar-active: #172554;
+  --sidebar-width: 240px;
+  --header-height: 52px;
+
+  /* Brand */
+  --primary-blue: #1F6DB2;
+  --brand-accent: #F97316;
+
+  /* Text */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-placeholder: #94A3B8;
+  --sidebar-nav-inactive: #707D97;
+  --sidebar-nav-label: #7E8299;
+
+  /* Borders */
+  --border: #E2E8F0;
+
+  /* Semantic */
+  --success: #09800F;
+  --success-bg: #EEF9F1;
+  --danger: #B71C1C;
+  --danger-bg: #FBECEA;
+  --info: #1976D2;
+  --info-bg: #EBF3FC;
+  --teal: #00796B;
+  --teal-bg: #EBF2F1;
+  --purple: #6A1B9A;
+  --purple-bg: #F1EBF7;
+  --orange: #E65100;
+  --pink: #CC25B0;
+
+  /* KPI Icon Colors */
+  --kpi-patients: #1F6DB2;
+  --kpi-appointments: #E65100;
+  --kpi-doctors: #6A1B9A;
+  --kpi-transactions: #CC25B0;
+
+  /* Chart */
+  --chart-new: #1F6DB2;
+  --chart-old: #BCD3E8;
+
+  /* Radius */
+  --radius-card: 18px;
+  --radius-table: 12px;
+  --radius-badge: 5px;
+  --radius-nav: 8px;
+  --radius-icon: 50px;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas-bg);
+  --color-card: var(--card-surface);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-primary: var(--primary-blue);
+  --color-brand-accent: var(--brand-accent);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-placeholder: var(--text-placeholder);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-teal: var(--teal);
+  --color-teal-bg: var(--teal-bg);
+  --color-purple: var(--purple);
+  --color-purple-bg: var(--purple-bg);
+  --color-orange: var(--orange);
+  --color-pink: var(--pink);
+  --font-sans: 'Inter', sans-serif;
+  --font-manrope: 'Manrope', sans-serif;
+  --font-dm-sans: 'DM Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--canvas-bg);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Card shadow utility */
+.card-shadow {
+  box-shadow: 0px 4px 14px rgba(238, 238, 238, 0.25);
+}

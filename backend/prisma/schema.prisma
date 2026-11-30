@@ -1,0 +1,168 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum UserRole { ADMIN DOCTOR RECEPTIONIST NURSE }
+enum AppointmentStatus { REQUESTED CONFIRMED COMPLETED CANCELLED }
+enum VisitStatus { WAITING IN_PROGRESS COMPLETED CANCELLED }
+enum PaymentStatus { PENDING PAID REFUNDED }
+enum Gender { MALE FEMALE OTHER }
+
+model Hospital {
+  id String @id @default(uuid())
+  name String
+  code String @unique
+  address String?
+  phone String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  departments Department[]
+  patients Patient[]
+  doctors Doctor[]
+  appointments Appointment[]
+  visits Visit[]
+  reports PatientReport[]
+  transactions Transaction[]
+  @@index([name])
+}
+
+model User {
+  id String @id @default(uuid())
+  hospitalId String
+  email String @unique
+  passwordHash String
+  name String
+  role UserRole @default(RECEPTIONIST)
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctor Doctor?
+  @@index([hospitalId, role])
+}
+
+model Department {
+  id String @id @default(uuid())
+  hospitalId String
+  name String
+  code String
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctors Doctor[]
+  appointments Appointment[]
+  patients Patient[]
+  @@unique([hospitalId, code])
+  @@unique([hospitalId, name])
+  @@index([hospitalId, name])
+}
+
+model Patient {
+  id String @id @default(uuid())
+  hospitalId String
+  departmentId String?
+  patientNumber String
+  firstName String
+  lastName String
+  email String?
+  phone String?
+  dateOfBirth DateTime?
+  gender Gender?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  visits Visit[]
+  reports PatientReport[]
+  transactions Transaction[]
+  @@unique([hospitalId, patientNumber])
+  @@index([hospitalId, lastName, firstName])
+  @@index([hospitalId, departmentId])
+}
+
+model Doctor {
+  id String @id @default(uuid())
+  hospitalId String
+  userId String @unique
+  departmentId String
+  licenseNumber String
+  specialty String
+  available Boolean @default(true)
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  appointments Appointment[]
+  visits Visit[]
+  @@unique([hospitalId, licenseNumber])
+  @@index([hospitalId, departmentId])
+  @@index([hospitalId, available])
+}
+
+model Appointment {
+  id String @id @default(uuid())
+  hospitalId String
+  patientId String
+  doctorId String
+  departmentId String
+  scheduledAt DateTime
+  sessionType String
+  status AppointmentStatus @default(REQUESTED)
+  reason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  visit Visit?
+  @@index([hospitalId, scheduledAt])
+  @@index([hospitalId, status])
+  @@index([hospitalId, patientId])
+  @@index([hospitalId, doctorId, scheduledAt])
+}
+
+model Visit {
+  id String @id @default(uuid())
+  hospitalId String
+  appointmentId String @unique
+  patientId String
+  doctorId String
+  status VisitStatus @default(WAITING)
+  checkedInAt DateTime?
+  completedAt DateTime?
+  notes String?
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  @@index([hospitalId, status])
+  @@index([hospitalId, checkedInAt])
+}
+
+model PatientReport {
+  id String @id @default(uuid())
+  hospitalId String
+  patientId String
+  testType String
+  result String?
+  reportUrl String?
+  reportedAt DateTime @default(now())
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  @@index([hospitalId, reportedAt])
+  @@index([hospitalId, patientId])
+}
+
+model Transaction {
+  id String @id @default(uuid())
+  hospitalId String
+  patientId String?
+  amount Decimal @db.Decimal(12, 2)
+  currency String @default("INR")
+  status PaymentStatus @default(PENDING)
+  description String?
+  createdAt DateTime @default(now())
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  @@index([hospitalId, createdAt])
+  @@index([hospitalId, status])
+}
