@@ -55,9 +55,8 @@ export const mockPatientStats: PatientStats = {
 
 export const mockGenderSplit: GenderSplit = {
   total: 480,
-  totalPercent: 80,
-  male: { count: 331, percent: 69, change: -15 },
-  female: { count: 149, percent: 56, change: -15 },
+  male: { count: 331, percent: 68.96, change: -1 },
+  female: { count: 149, percent: 31.04, change: 1 },
 };
 
 export const mockTopDepartments: TopDepartments = {
@@ -71,7 +70,6 @@ export const mockTopDepartments: TopDepartments = {
   ],
   totalAppointments: 3656,
   revenueGenerated: 2512.32,
-  appointmentsLastMonth: 3125,
 };
 
 export const mockAppointmentRequests: AppointmentRequest[] = [

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/context/AuthContext';
 import { Minimize2, Maximize2, Bell, Sun, Command, LogOut } from 'lucide-react';
 import { useSidebar } from '@/lib/context/SidebarContext';
 import { useToast } from '@/lib/context/ToastContext';
@@ -9,7 +9,7 @@ import { useToast } from '@/lib/context/ToastContext';
 export default function AppHeader() {
   const { collapsed } = useSidebar();
   const { showToast } = useToast();
-  const router = useRouter();
+  const { user, signOut } = useAuth();
   const [searchValue, setSearchValue] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -32,18 +32,15 @@ export default function AppHeader() {
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!searchValue.trim()) {
-      showToast('Enter a keyword to search (global search requires backend integration).', 'info');
+      showToast('Enter a keyword to search (global search is outside this dashboard assignment).', 'info');
       return;
     }
-    showToast(`Global search for "${searchValue.trim()}" requires backend integration.`, 'info');
+    showToast(`Global search for "${searchValue.trim()}" is outside this dashboard assignment.`, 'info');
   }
 
   function handleLogout() {
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('hms_token');
-    }
     setProfileOpen(false);
-    router.push('/login');
+    signOut();
   }
 
   return (
@@ -55,7 +52,7 @@ export default function AppHeader() {
       }}
     >
       {/* Search */}
-      <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+      <form onSubmit={handleSearchSubmit} className="relative hidden md:flex items-center">
         <div
           className="flex items-center gap-2 border border-[#E2E8F0] rounded-[6px] pl-3 pr-1.5 bg-white"
           style={{ width: '250px', height: '34px' }}
@@ -73,7 +70,7 @@ export default function AppHeader() {
             type="submit"
             className="flex items-center justify-center rounded-[5px] bg-[#1F6DB2] shrink-0 cursor-pointer hover:bg-[#155fa0] transition-colors"
             style={{ width: '22px', height: '22px' }}
-            title="Search (requires backend integration)"
+            title="Search (is outside this dashboard assignment)"
           >
             <Command size={12} className="text-white" />
           </button>
@@ -127,7 +124,7 @@ export default function AppHeader() {
               <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#E2E8F0] rounded-[12px] p-3.5 shadow-lg z-50">
                 <div className="text-[13px] font-semibold text-[#0F172A] mb-1">Notifications</div>
                 <p className="text-[12px] text-[#475569]">
-                  Real-time notifications require backend integration.
+                  Real-time notifications are outside this dashboard assignment.
                 </p>
               </div>
             </>
@@ -163,8 +160,8 @@ export default function AppHeader() {
               <div className="fixed inset-0 z-40" onClick={() => setProfileOpen(false)} />
               <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-[#E2E8F0] rounded-[12px] p-2 shadow-lg z-50">
                 <div className="px-2.5 py-2 border-b border-[#E2E8F0]">
-                  <div className="text-[13px] font-semibold text-[#0F172A]">Admin</div>
-                  <div className="text-[11.5px] text-[#475569]">Hospital Administrator</div>
+                  <div className="text-[13px] font-semibold text-[#0F172A]">{user?.name ?? 'Admin'}</div>
+                  <div className="text-[11.5px] text-[#475569]">{user?.email}</div>
                 </div>
                 <button
                   type="button"

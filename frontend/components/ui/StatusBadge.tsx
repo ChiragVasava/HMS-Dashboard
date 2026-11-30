@@ -6,6 +6,7 @@ const statusConfig: Record<
   { text: string; color: string; bg: string }
 > = {
   Inprogress: { text: 'Inprogress', color: '#6A1B9A', bg: '#F1EBF7' },
+  Confirmed: { text: 'Confirmed', color: '#1976D2', bg: '#EBF3FC' },
   Completed: { text: 'Completed', color: '#09800F', bg: '#EEF9F1' },
   Pending: { text: 'Pending', color: '#1976D2', bg: '#EBF3FC' },
   Cancelled: { text: 'Cancelled', color: '#B71C1C', bg: '#FBECEA' },

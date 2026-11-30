@@ -6,9 +6,10 @@ import { AuthService } from './auth.service';
 import { PasswordService } from './password.service';
 import { PrismaService } from '../database/prisma.service';
 import { JwtStrategy } from './jwt.strategy';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
-  imports: [JwtModule.registerAsync({ inject: [ConfigService], useFactory: (config: ConfigService) => ({ secret: config.getOrThrow<string>('JWT_SECRET'), signOptions: { expiresIn: config.get<string>('JWT_EXPIRES_IN', '8h') as any } }) })],
+  imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 20 }]), JwtModule.registerAsync({ inject: [ConfigService], useFactory: (config: ConfigService) => ({ secret: config.getOrThrow<string>('JWT_SECRET'), signOptions: { algorithm: 'HS256', expiresIn: Number(config.get('JWT_TTL_SECONDS', 28800)) } }) })],
   controllers: [AuthController], providers: [AuthService, PasswordService, PrismaService, JwtStrategy], exports: [AuthService, PasswordService],
 })
 export class AuthModule {}

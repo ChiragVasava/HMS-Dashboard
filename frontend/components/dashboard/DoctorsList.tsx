@@ -19,7 +19,7 @@ interface DoctorsListProps {
 export default function DoctorsList({ doctors, onViewAll }: DoctorsListProps) {
   return (
     <DashboardCard title="Doctors" actionLabel="View All" onAction={onViewAll} noPadding className="h-full">
-      <ul>
+      <ul className="max-h-[340px] overflow-y-auto" aria-label="Doctors with appointments in period; availability is current">
         {doctors.map((doc, i) => (
           <li
             key={doc.id}

@@ -8,6 +8,7 @@ export class AuthService {
   constructor(private readonly prisma: PrismaService, private readonly passwords: PasswordService, private readonly jwt: JwtService) {}
 
   async validateCredentials(email: string, password: string) {
+    if (Buffer.byteLength(password, 'utf8') > 72) throw new UnauthorizedException('Invalid credentials');
     const user = await this.prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (!user || !(await this.passwords.compare(password, user.passwordHash)) || !user.isActive) throw new UnauthorizedException('Invalid credentials');
     return user;

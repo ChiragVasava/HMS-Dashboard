@@ -3,11 +3,11 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Hospital } from 'lucide-react';
-import { api } from '@/lib/api';
+import { useAuth } from '@/lib/context/AuthContext';
 import { isMockMode } from '@/lib/mockProvider';
 
 export default function LoginPage() {
-  const router = useRouter();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -20,18 +20,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      if (isMockMode()) {
-        // Mock login — accept any credentials
-        await new Promise((r) => setTimeout(r, 600));
-        router.push('/dashboard');
-        return;
-      }
-      const res = await api.auth.login(email, password);
-      if (res.access_token) {
-        // Store token for the backend integration agent to wire up
-        sessionStorage.setItem('hms_token', res.access_token);
-        router.push('/dashboard');
-      }
+      await signIn(email, password);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.');
     } finally {

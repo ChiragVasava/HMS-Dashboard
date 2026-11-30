@@ -14,7 +14,7 @@ export default function DepartmentDonutChart({ data, onAllDepartments }: Departm
   return (
     <DashboardCard title="Top Departments" actionLabel="All Departments" onAction={onAllDepartments} noPadding className="h-full">
       <div className="p-5 flex flex-col justify-between h-full gap-4">
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-center gap-6">
           {/* Donut chart */}
           <div className="relative shrink-0" style={{ width: '185px', height: '185px' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -61,7 +61,7 @@ export default function DepartmentDonutChart({ data, onAllDepartments }: Departm
           {/* Legend */}
           <div className="flex flex-col justify-center gap-2.5 flex-1">
             {data.departments.map((dept) => (
-              <div key={dept.name} className="flex items-center gap-2.5">
+              <div key={dept.name} title={`Paid revenue: ${(dept.revenue ?? 0).toFixed(2)}`} className="flex items-center gap-2.5">
                 <div
                   className="shrink-0 rounded-full"
                   style={{ width: '9px', height: '9px', backgroundColor: dept.color }}
@@ -89,16 +89,16 @@ export default function DepartmentDonutChart({ data, onAllDepartments }: Departm
             >
               ${data.revenueGenerated.toFixed(2)}
             </div>
-            <div className="text-[#475569] text-[12.5px] mt-1">Revenue Generated</div>
+            <div className="text-[#475569] text-[12.5px] mt-1">Paid revenue (USD)</div>
           </div>
           <div className="flex-1 pl-5">
             <div
               className="text-[#0F172A] font-bold"
               style={{ fontSize: '16px', lineHeight: '20px' }}
             >
-              {data.appointmentsLastMonth}+
+              {data.totalAppointments}
             </div>
-            <div className="text-[#475569] text-[12.5px] mt-1">Appointments last month</div>
+            <div className="text-[#475569] text-[12.5px] mt-1">Appointments in period</div>
           </div>
         </div>
       </div>

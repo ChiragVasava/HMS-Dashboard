@@ -16,14 +16,14 @@ interface PatientVisitsGaugeProps {
  * - Second portion: Purple (#6A1B9A)
  * - Remainder: Light grey (#E2E8F0)
  */
-function SegmentedGauge({ percent, maleShare }: { percent: number; maleShare: number }) {
+function SegmentedGauge({ total, maleShare, femaleShare }: { total: number; maleShare: number; femaleShare: number }) {
   const cx = 130;
   const cy = 112;
   const r = 92;
   const innerR = 62;
   const totalSegments = 36;
-  const filledSegments = Math.round((percent / 100) * totalSegments);
-  const blueSegments = Math.round(filledSegments * maleShare);
+  const blueSegments = Math.round(totalSegments * maleShare);
+  const femaleEnd = Math.round(totalSegments * (maleShare + femaleShare));
   const gapDeg = 2.6;
   const segDeg = (180 - (totalSegments - 1) * gapDeg) / totalSegments;
 
@@ -56,7 +56,7 @@ function SegmentedGauge({ percent, maleShare }: { percent: number; maleShare: nu
     let color = '#E2E8F0';
     if (i < blueSegments) {
       color = '#1F6DB2';
-    } else if (i < filledSegments) {
+    } else if (i < femaleEnd) {
       color = '#6A1B9A';
     }
     segments.push({
@@ -89,7 +89,7 @@ function SegmentedGauge({ percent, maleShare }: { percent: number; maleShare: nu
         fontWeight="700"
         fontFamily="Inter, sans-serif"
       >
-        {percent}%
+        {total}
       </text>
     </svg>
   );
@@ -97,7 +97,7 @@ function SegmentedGauge({ percent, maleShare }: { percent: number; maleShare: nu
 
 export default function PatientVisitsGauge({ data, onViewAll }: PatientVisitsGaugeProps) {
   const maleShare =
-    data.total > 0 ? data.male.count / data.total : 0.65;
+    data.total > 0 ? data.male.count / data.total : 0;
 
   return (
     <DashboardCard title="Patient Visits" actionLabel="View All" onAction={onViewAll} className="h-full">
@@ -105,10 +105,11 @@ export default function PatientVisitsGauge({ data, onViewAll }: PatientVisitsGau
         {/* Gauge */}
         <div className="flex justify-center pt-2 pb-4">
           <div style={{ width: '250px' }}>
-            <SegmentedGauge percent={data.totalPercent} maleShare={maleShare} />
+            <SegmentedGauge total={data.total} maleShare={maleShare} femaleShare={data.total ? data.female.count / data.total : 0} />
           </div>
         </div>
 
+        {((data.other?.count ?? 0) + (data.unknown?.count ?? 0)) > 0 && <p className="text-xs text-slate-600">Other / unknown: {(data.other?.count ?? 0) + (data.unknown?.count ?? 0)} (grey segments)</p>}
         {/* Male & Female breakdown */}
         <div className="space-y-4 pt-2">
           {/* Male */}
@@ -125,9 +126,9 @@ export default function PatientVisitsGauge({ data, onViewAll }: PatientVisitsGau
               </div>
               <div className="text-[12px] mt-0.5">
                 <span className={data.male.change >= 0 ? 'text-[#09800F]' : 'text-[#B71C1C]'}>
-                  {data.male.change >= 0 ? '+' : ''}{data.male.change}%
+                  {data.male.change >= 0 ? '+' : ''}{data.male.change} pp
                 </span>{' '}
-                <span className="text-[#475569]">Since Last Week</span>
+                <span className="text-[#475569]">vs previous period</span>
               </div>
             </div>
             <div className="text-[#0F172A] font-bold shrink-0" style={{ fontSize: '16px' }}>
@@ -149,9 +150,9 @@ export default function PatientVisitsGauge({ data, onViewAll }: PatientVisitsGau
               </div>
               <div className="text-[12px] mt-0.5">
                 <span className={data.female.change >= 0 ? 'text-[#09800F]' : 'text-[#B71C1C]'}>
-                  {data.female.change >= 0 ? '+' : ''}{data.female.change}%
+                  {data.female.change >= 0 ? '+' : ''}{data.female.change} pp
                 </span>{' '}
-                <span className="text-[#475569]">Since Last Week</span>
+                <span className="text-[#475569]">vs previous period</span>
               </div>
             </div>
             <div className="text-[#0F172A] font-bold shrink-0" style={{ fontSize: '16px' }}>

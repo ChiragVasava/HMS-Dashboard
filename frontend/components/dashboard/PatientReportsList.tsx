@@ -22,18 +22,8 @@ interface PatientReportsListProps {
 export default function PatientReportsList({ reports, onViewAll }: PatientReportsListProps) {
   const { showToast } = useToast();
 
-  function handleDownload(report: PatientReport) {
-    const content = `HMS 360 — Patient Report (Mock)\nPatient: ${report.patientName}\nTest: ${report.testType}\nDate: ${report.date || 'N/A'}\n`;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${report.patientName.toLowerCase().replace(/\s+/g, '-')}-${report.testType.toLowerCase().replace(/\s+/g, '-')}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast(`Downloaded sample report for ${report.patientName} (mock mode).`, 'success');
+  function handleDownload() {
+    showToast('Report metadata only. Clinical document downloads are not provided in this demo.', 'info');
   }
 
   return (
@@ -80,17 +70,17 @@ export default function PatientReportsList({ reports, onViewAll }: PatientReport
                     className="text-[#475569]"
                     style={{ fontSize: '13px', lineHeight: '19.5px' }}
                   >
-                    {report.testType}
+                    {report.testType} · Demo metadata
                   </div>
                 </div>
 
                 {/* Download button */}
                 <button
                   type="button"
-                  onClick={() => handleDownload(report)}
+                  onClick={handleDownload}
                   className="w-8 h-8 rounded-[5px] bg-[#EEF2F7] flex items-center justify-center hover:bg-[#E2E8F0] transition-colors shrink-0 cursor-pointer"
-                  title={`Download ${report.testType} report`}
-                  aria-label={`Download ${report.testType} report for ${report.patientName}`}
+                  title="Document unavailable — metadata only"
+                  aria-label={`Report information for ${report.patientName}`}
                 >
                   <Download size={14} className="text-[#334155]" />
                 </button>

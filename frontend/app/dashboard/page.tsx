@@ -26,11 +26,17 @@ import {
   usePatientRecords,
 } from '@/lib/hooks/useDashboard';
 import { useDateRange } from '@/lib/context/DateRangeContext';
+import { RequireAuth } from '@/lib/context/AuthContext';
 import { useToast } from '@/lib/context/ToastContext';
 
 const APPOINTMENTS_PER_PAGE = 5;
 
 export default function DashboardPage() {
+  const { dateRange } = useDateRange();
+  return <RequireAuth><DashboardContent key={`${dateRange.from.toISOString()}-${dateRange.to.toISOString()}`} /></RequireAuth>;
+}
+
+function DashboardContent() {
   const { dateRange } = useDateRange();
   const { showToast } = useToast();
   const [apptPage, setApptPage] = useState(1);
@@ -43,7 +49,7 @@ export default function DashboardPage() {
   const patientStatsQuery = usePatientStats(fromStr, toStr);
   const genderSplitQuery = useGenderSplit(fromStr, toStr);
   const topDepartmentsQuery = useTopDepartments(fromStr, toStr);
-  const appointmentRequestsQuery = useAppointmentRequests();
+  const appointmentRequestsQuery = useAppointmentRequests(fromStr, toStr);
   const latestApptsQuery = useLatestAppointments({
     from: fromStr,
     to: toStr,
@@ -52,8 +58,8 @@ export default function DashboardPage() {
     limit: APPOINTMENTS_PER_PAGE,
   });
   const doctorsQuery = useDoctors(fromStr, toStr);
-  const patientReportsQuery = usePatientReports();
-  const patientRecordsQuery = usePatientRecords();
+  const patientReportsQuery = usePatientReports(fromStr, toStr);
+  const patientRecordsQuery = usePatientRecords(fromStr, toStr);
 
   function scrollToAppointments() {
     const el = document.getElementById('latest-appointments');
@@ -69,7 +75,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       {/* ---- Greeting + Date Range ---- */}
-      <GreetingHeader visitCount={summaryQuery.data?.appointments ?? 10} />
+      <GreetingHeader visitCount={summaryQuery.data?.appointments ?? 0} />
 
       {/* ---- Row 1: KPI Cards ---- */}
       <div className="mt-6">
@@ -88,6 +94,7 @@ export default function DashboardPage() {
             totalDoctors={summaryQuery.data.totalDoctors}
             transactions={summaryQuery.data.transactions}
             changes={summaryQuery.data.changes}
+            trends={summaryQuery.data.trends}
           />
         ) : (
           <WidgetEmptyState title="Dashboard Summary" />
@@ -121,7 +128,7 @@ export default function DashboardPage() {
               message={patientStatsQuery.error?.message}
               onRetry={() => patientStatsQuery.refetch()}
             />
-          ) : !patientStatsQuery.data || patientStatsQuery.data.daily.length === 0 ? (
+          ) : !patientStatsQuery.data || patientStatsQuery.data.totalPatients === 0 ? (
             <WidgetEmptyState
               title="Patients Statistics"
               actionLabel="View All"
@@ -163,7 +170,7 @@ export default function DashboardPage() {
               message={genderSplitQuery.error?.message}
               onRetry={() => genderSplitQuery.refetch()}
             />
-          ) : !genderSplitQuery.data ? (
+          ) : !genderSplitQuery.data || genderSplitQuery.data.total === 0 ? (
             <WidgetEmptyState
               title="Patient Visits"
               actionLabel="View All"

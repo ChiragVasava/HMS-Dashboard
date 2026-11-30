@@ -5,6 +5,7 @@ import QueryProvider from '@/components/QueryProvider';
 import { DateRangeProvider } from '@/lib/context/DateRangeContext';
 import { SidebarProvider } from '@/lib/context/SidebarContext';
 import { ToastProvider } from '@/lib/context/ToastContext';
+import { AuthProvider } from '@/lib/context/AuthContext';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -40,6 +41,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${manrope.variable} ${dmSans.variable}`}>
       <body style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
         <QueryProvider>
+          <AuthProvider>
           <DateRangeProvider>
             <SidebarProvider>
               <ToastProvider>
@@ -47,6 +49,7 @@ export default function RootLayout({
               </ToastProvider>
             </SidebarProvider>
           </DateRangeProvider>
+          </AuthProvider>
         </QueryProvider>
       </body>
     </html>

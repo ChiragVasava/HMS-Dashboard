@@ -22,7 +22,7 @@ export function DateRangeProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate the actual date range on the client only — avoids Next.js prerender error
   useEffect(() => {
-    const today = new Date();
+    const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00');
     setDateRange({ from: subDays(today, 6), to: today });
   }, []);
 

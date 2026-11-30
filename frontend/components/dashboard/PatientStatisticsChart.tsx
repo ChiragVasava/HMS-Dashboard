@@ -22,7 +22,7 @@ export default function PatientStatisticsChart({ data, onViewAll }: PatientStati
   return (
     <DashboardCard title="Patients Statistics" actionLabel="View All" onAction={onViewAll} className="h-full">
       {/* Subheader + Legend */}
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-5">
         <div className="text-[#0F172A] font-semibold" style={{ fontSize: '14px' }}>
           Total No of Patients : {data.totalPatients}
         </div>
@@ -48,14 +48,15 @@ export default function PatientStatisticsChart({ data, onViewAll }: PatientStati
             <CartesianGrid vertical={false} stroke="#E2E8F0" />
             <XAxis
               dataKey="date"
+              tickFormatter={(value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}
               axisLine={false}
               tickLine={false}
               tick={{ fill: '#475569', fontSize: 12 }}
               dy={6}
             />
             <YAxis
-              domain={[0, 100]}
-              ticks={[0, 20, 40, 60, 80, 100]}
+              allowDecimals={false}
+              domain={[0, 'auto']}
               axisLine={false}
               tickLine={false}
               tick={{ fill: '#475569', fontSize: 12 }}

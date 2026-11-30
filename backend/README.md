@@ -1,39 +1,76 @@
 # HMS 360 backend
 
-Backend preparation for the HMS 360 assignment. The backend owns authentication, PostgreSQL persistence, Prisma models, tenant isolation helpers, deterministic demo data, and reusable date/percentage calculations. Dashboard response contracts remain intentionally unspecified until `docs/FRONTEND_HANDOFF.md` is provided.
+NestJS 11 / TypeScript / Prisma 6 / PostgreSQL. This is the completed real-data API, not the earlier preparation-only snapshot. The frontend handoff is available and implemented.
 
 ## Setup
 
-1. Install Node.js 20+ and PostgreSQL 14+ (or run PostgreSQL with Docker).
-2. Copy `.env.example` to `.env` and set `DATABASE_URL` and a strong `JWT_SECRET`.
-3. From this directory run `npm install`.
-4. Run `npx prisma generate`.
-5. Create/apply the development migration with `npx prisma migrate dev --name init_hms360`.
-6. Seed both independent hospitals with `npm run prisma:seed`.
-7. Start the API with `npm run start:dev`.
+See the [root setup guide](../README.md) for prerequisites, database creation, environment configuration and both applications.
+
+From this directory, on a new checkout:
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+# Edit DATABASE_URL and replace JWT_SECRET with a random secret (at least 32 characters).
+npx prisma generate
+npx prisma migrate deploy
+npm run prisma:seed
+npm run build
+npm start
+```
+
+Do not overwrite an existing configured environment file. Generate a secret with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"` and place it only in the ignored local environment file.
+
+Development watch command: `npm run start:dev`. API binds to 127.0.0.1:3001. Swagger is at http://localhost:3001/api/docs; JSON at /api/docs-json. Allowed frontend origin defaults to http://localhost:3000.
+
+Use existing migrations, not a new initial migration. The original [initial migration](./prisma/migrations/20261130072428_init_hms360/migration.sql) is unchanged; the [incremental migration](./prisma/migrations/20261130090000_tenant_foreign_keys_and_department_revenue/migration.sql) adds tenant-safe relations and department revenue attribution. Never reset/drop the working database.
+
+## Seed and models
+
+[Schema](./prisma/schema.prisma) models: Hospital, User, Department, Patient, Doctor, Appointment, Visit, PatientReport, Transaction.
+
+[Seed](./prisma/seed.ts) upserts two hospitals independently, preserves existing natural keys, and uses a rolling 60-day UTC dataset (today included). Optional SEED_DATE fixes the anchor. Per hospital, verified twice:
+
+| Model | Count |
+|---|---:|
+| User | 16 (1 administrator + 15 doctors) |
+| Patient | 150 |
+| Doctor | 15 |
+| Department | 6 |
+| Appointment | 300 |
+| Visit | 300 |
+| PatientReport | 60 |
+| Transaction | 300 |
+
+Development admin emails: admin.a@hms360.local and admin.b@hms360.local. Password for both: HMS360-Demo-Password! The seed does **not** print passwords or hashes. Never use these public accounts outside synthetic development. Seed refuses NODE_ENV=production, updates existing demo records, and does not remove unrelated rows.
+
+## API and behavior
+
+See [frontend/API handoff](../docs/FRONTEND_HANDOFF.md) for the full inventory and response fields. All nine list/dashboard feeds accept from/to; all hospital data routes require administrator JWT. The hospital comes from a live validated user, not request parameters.
+
+[Technical decisions](../docs/TECHNICAL_DECISIONS.md) defines UTC dates, first-ever appointment classification, cancellation treatment, independent Decimal revenue, nullable zero-baseline change and current doctor availability.
 
 ## Verification
 
-- `npm test` runs calculation and hospital-isolation tests.
-- `npm run build` compiles the NestJS application.
-- `npx prisma migrate status` checks migration state.
-- `npm run prisma:seed` is idempotent and prints the two hospital codes.
+```powershell
+npx prisma validate
+npx prisma migrate status
+npm test
+npm run test:e2e
+npm run typecheck
+npm run build
+npm audit
+npm audit --omit=dev
+```
 
-The seed credentials are `admin.a@hms360.local` and `admin.b@hms360.local`; both use the password printed by the seed command. Change these values before any non-development use.
+Results on 2026-11-30: **17 unit tests / 3 suites**, **52 PostgreSQL HTTP integration tests / 1 suite**, typecheck/build/schema validation passed, two migrations up to date. Tests cover real cross-tenant IDs, query overrides, forged claims, database foreign keys, disabled users, doctor-role denial, historical SQL oracle, calculations, pagination, decisions and Swagger.
 
-## Verification recorded 2026-11-30
+Integration tests use the configured synthetic database and ephemeral HTTP port, not mocked repositories. Seed with today's date first. Temporary demo-user/appointment changes are restored with finally blocks; FK violation test rolls back. Use a development/test database only and run sequentially, not during an active demo. If interrupted, re-seed synthetic fixtures before rerunning.
 
-- `npm install`: completed; npm reported 7 audit vulnerabilities (3 moderate, 4 high) in the dependency tree. No forced audit fix was applied.
-- `npx prisma generate`: passed.
-- `npx prisma migrate dev --name init_hms360`: passed against local PostgreSQL 18.4; migration `20261130072428_init_hms360` applied.
-- `npm run prisma:seed`: passed and printed `Seeded HMS-A and HMS-B`; each hospital has 5 patients and 5 appointments.
-- `npx prisma migrate status`: passed; database schema is up to date.
-- `npm test`: passed, 2 suites / 6 tests.
-- `npm run build`: passed.
-- API smoke test on port 3001: `/api/v1/auth/login` issued a JWT and an authenticated `/api/v1/dashboard/summary` request returned the expected handoff shape.
+## Security and environment caveats
 
-### Environment notes / blockers
+Current backend audit: **6 findings (3 high, 3 moderate)**. The production-only audit still reports **3 high** via Prisma's optional peer tree. Effect was pinned to compatible patched 3.22.5; remaining proposed remediations require major Prisma/Nest CLI upgrades. No forced update was applied.
 
-- Port 3000 was already occupied by another local process, so the backend smoke test used port 3001, which matches the frontend handoff default. The other process was not stopped.
-- Docker Desktop's Linux engine was unavailable, but the installed PostgreSQL 18 Windows service was running and was used successfully.
-- The dashboard response surface is limited to the endpoints currently defined in `docs/FRONTEND_HANDOFF.md`; doctors/reports remain data-model-ready but are not exposed as new endpoints because that handoff marks them as mock/static.
+Local PostgreSQL 18.4 worked; Docker was unnecessary and not verified. Prisma's package.json seed setting emits a deprecation warning for a future Prisma 7 migration; it works on the pinned Prisma 6 installation. This is not a production medical system.
+
+See [full-stack verification](../docs/FULL_STACK_VERIFICATION.md) and [progress checkpoint](../docs/BACKEND_PROGRESS.md) for exact results, failed attempts and outstanding limitations.

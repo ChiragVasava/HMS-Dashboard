@@ -3,12 +3,14 @@
 import React from 'react';
 import { Users, CalendarCheck, Stethoscope, DollarSign } from 'lucide-react';
 import SparklineChart from './SparklineChart';
+import { DashboardSummary } from '@/lib/types';
+import { isMockMode } from '@/lib/mockProvider';
 import { mockSparklineData } from '@/lib/mockData';
 
 interface KpiCardProps {
   label: string;
   value: string | number;
-  change: number;
+  change: number | null;
   iconColor: string;
   iconBg: string;
   sparklineColor: string;
@@ -28,7 +30,7 @@ function KpiCardInner({
   sparklineId,
   icon: Icon,
 }: KpiCardProps) {
-  const isPositive = change >= 0;
+  const isPositive = change !== null && change >= 0;
 
   return (
     <div
@@ -71,17 +73,18 @@ function KpiCardInner({
         </div>
         {/* Change badge */}
         <span
+          title={change === null ? 'No previous-period baseline' : 'Change versus previous equal-length period'}
           className="inline-flex items-center px-2 rounded-[5px] text-xs font-medium shrink-0"
           style={{
-            color: isPositive ? '#09800F' : '#B71C1C',
-            backgroundColor: isPositive ? '#EEF9F1' : '#FBECEA',
+            color: change === null ? '#475569' : isPositive ? '#09800F' : '#B71C1C',
+            backgroundColor: change === null ? '#EEF2F7' : isPositive ? '#EEF9F1' : '#FBECEA',
             height: '20px',
             lineHeight: '18px',
             fontWeight: 500,
             fontSize: '12px',
           }}
         >
-          {isPositive ? '+' : ''}{change}%
+          {change === null ? 'New' : `${isPositive ? '+' : ''}${change}%`}
         </span>
       </div>
 
@@ -102,12 +105,8 @@ interface KpiCardsRowProps {
   appointments: number;
   totalDoctors: number;
   transactions: number;
-  changes: {
-    allPatients: number;
-    appointments: number;
-    totalDoctors: number;
-    transactions: number;
-  };
+  changes: DashboardSummary['changes'];
+  trends?: DashboardSummary['trends'];
 }
 
 export default function KpiCardsRow({
@@ -116,6 +115,7 @@ export default function KpiCardsRow({
   totalDoctors,
   transactions,
   changes,
+  trends,
 }: KpiCardsRowProps) {
   const cards = [
     {
@@ -125,7 +125,7 @@ export default function KpiCardsRow({
       iconColor: '#1F6DB2',
       iconBg: '#EBF2F9',
       sparklineColor: '#1F6DB2',
-      sparklineData: mockSparklineData.allPatients,
+      sparklineData: (trends ?? (isMockMode() ? mockSparklineData : { allPatients: [], appointments: [], totalDoctors: [], transactions: [] })).allPatients,
       sparklineId: 'sparkline-patients',
       icon: Users,
     },
@@ -136,7 +136,7 @@ export default function KpiCardsRow({
       iconColor: '#E65100',
       iconBg: '#FEF0E6',
       sparklineColor: '#E65100',
-      sparklineData: mockSparklineData.appointments,
+      sparklineData: (trends ?? (isMockMode() ? mockSparklineData : { allPatients: [], appointments: [], totalDoctors: [], transactions: [] })).appointments,
       sparklineId: 'sparkline-appt',
       icon: CalendarCheck,
     },
@@ -147,7 +147,7 @@ export default function KpiCardsRow({
       iconColor: '#6A1B9A',
       iconBg: '#F1EBF7',
       sparklineColor: '#6A1B9A',
-      sparklineData: mockSparklineData.totalDoctors,
+      sparklineData: (trends ?? (isMockMode() ? mockSparklineData : { allPatients: [], appointments: [], totalDoctors: [], transactions: [] })).totalDoctors,
       sparklineId: 'sparkline-doctors',
       icon: Stethoscope,
     },
@@ -158,7 +158,7 @@ export default function KpiCardsRow({
       iconColor: '#CC25B0',
       iconBg: '#F9EAF7',
       sparklineColor: '#CC25B0',
-      sparklineData: mockSparklineData.transactions,
+      sparklineData: (trends ?? (isMockMode() ? mockSparklineData : { allPatients: [], appointments: [], totalDoctors: [], transactions: [] })).transactions,
       sparklineId: 'sparkline-transactions',
       icon: DollarSign,
     },

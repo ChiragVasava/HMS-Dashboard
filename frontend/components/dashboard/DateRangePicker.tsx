@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Calendar } from 'lucide-react';
-import { format, subDays, isAfter } from 'date-fns';
+import { format, subDays, isAfter, differenceInCalendarDays } from 'date-fns';
 import { useDateRange } from '@/lib/context/DateRangeContext';
 
 export default function DateRangePicker() {
@@ -36,12 +36,13 @@ export default function DateRangePicker() {
       setError('Start date cannot be after end date.');
       return;
     }
+    if (differenceInCalendarDays(toDate, fromDate) + 1 > 366) { setError('Select at most 366 days.'); return; }
     setDateRange({ from: fromDate, to: toDate });
     setOpen(false);
   }
 
   function applyPreset(days: number) {
-    const today = new Date();
+    const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00');
     const from = subDays(today, days - 1);
     setDateRange({ from, to: today });
     setError(null);
@@ -94,6 +95,7 @@ export default function DateRangePicker() {
                 <label className="text-xs text-[#475569] mb-1 block">From</label>
                 <input
                   type="date"
+                  aria-label="From"
                   value={localFrom}
                   onChange={(e) => setLocalFrom(e.target.value)}
                   className="w-full border border-[#E2E8F0] rounded-[5px] px-3 py-1.5 text-sm text-[#0F172A] outline-none focus:border-[#1F6DB2]"
@@ -103,6 +105,7 @@ export default function DateRangePicker() {
                 <label className="text-xs text-[#475569] mb-1 block">To</label>
                 <input
                   type="date"
+                  aria-label="To"
                   value={localTo}
                   onChange={(e) => setLocalTo(e.target.value)}
                   className="w-full border border-[#E2E8F0] rounded-[5px] px-3 py-1.5 text-sm text-[#0F172A] outline-none focus:border-[#1F6DB2]"

@@ -17,6 +17,7 @@ const avatarBgColors = ['#1F6DB2', '#E65100', '#6A1B9A', '#00796B', '#CC25B0'];
 const STATUS_FILTERS: (AppointmentStatus | 'All')[] = [
   'All',
   'Inprogress',
+  'Confirmed',
   'Completed',
   'Pending',
   'Cancelled',
@@ -167,7 +168,7 @@ export default function LatestAppointmentsTable({
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
-                                showToast('Updating appointment status requires backend integration.', 'info');
+                                showToast('Only pending requests can be approved or rejected in the Appointment Request card; other status editing is outside scope.', 'info');
                               }}
                               className="w-full text-left px-3 py-1.5 text-[12.5px] text-[#334155] hover:bg-[#EEF2F7] cursor-pointer"
                             >
@@ -185,7 +186,7 @@ export default function LatestAppointmentsTable({
         )}
 
         {/* Pagination */}
-        <div className="flex items-center justify-between pt-4">
+        <div className="flex flex-wrap gap-3 items-center justify-between pt-4">
           <span className="text-[#475569] text-sm">
             Showing {total === 0 ? 0 : Math.min((page - 1) * limit + 1, total)}–{Math.min(page * limit, total)} of {total}
           </span>

@@ -14,7 +14,7 @@ export default function PatientRecordTable({ records, onViewAll }: PatientRecord
   return (
     <DashboardCard title="Patient Record" actionLabel="View All" onAction={onViewAll} noPadding className="h-full">
       <div className="p-5">
-        <div className="border border-[#E2E8F0] rounded-[12px] overflow-hidden">
+        <div className="border border-[#E2E8F0] rounded-[12px] overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-[#EEF2F7]">
@@ -22,7 +22,7 @@ export default function PatientRecordTable({ records, onViewAll }: PatientRecord
                   Patient Name
                 </th>
                 <th className="text-left px-4 py-3 text-[#051321] font-semibold" style={{ fontSize: '13.5px' }}>
-                  Diagnosis
+                  Gender
                 </th>
                 <th className="text-left px-4 py-3 text-[#051321] font-semibold" style={{ fontSize: '13.5px' }}>
                   Department
@@ -42,7 +42,7 @@ export default function PatientRecordTable({ records, onViewAll }: PatientRecord
                   <td className="px-4 py-2.5 text-[#0F172A] font-medium" style={{ fontSize: '13.5px' }}>
                     {record.patientName}
                   </td>
-                  {/* Diagnosis (Gender in data model) */}
+                  {/* Gender */}
                   <td className="px-4 py-2.5 text-[#334155]" style={{ fontSize: '13.5px' }}>
                     {record.gender}
                   </td>

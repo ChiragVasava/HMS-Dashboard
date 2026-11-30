@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { DashboardController } from './dashboard.controller';
+import { ResourcesController } from './resources.controller';
+import { DashboardService } from './dashboard.service';
 import { PrismaService } from '../database/prisma.service';
-import { JwtStrategy } from '../auth/jwt.strategy';
+import { AuthModule } from '../auth/auth.module';
 
-@Module({ controllers: [DashboardController], providers: [PrismaService, JwtStrategy] })
+@Module({ imports: [AuthModule], controllers: [DashboardController, ResourcesController], providers: [PrismaService, DashboardService] })
 export class DashboardModule {}

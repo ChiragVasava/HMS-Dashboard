@@ -5,6 +5,9 @@ import { Calendar, Clock, Check, CircleX } from 'lucide-react';
 import DashboardCard from '@/components/ui/DashboardCard';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { AppointmentRequest } from '@/lib/types';
+import { api } from '@/lib/api';
+import { isMockMode } from '@/lib/mockProvider';
+import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/lib/context/ToastContext';
 
 function getInitials(name: string) {
@@ -23,14 +26,20 @@ export default function AppointmentRequestList({
   onViewAll,
 }: AppointmentRequestListProps) {
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<Record<string, 'approved' | 'rejected'>>({});
 
-  function handleDecision(req: AppointmentRequest, decision: 'approved' | 'rejected') {
-    setDecisions((prev) => ({ ...prev, [req.id]: decision }));
-    showToast(
-      `Appointment for ${req.patientName} ${decision} (mock state; requires backend mutation).`,
-      decision === 'approved' ? 'success' : 'warning'
-    );
+  async function handleDecision(req: AppointmentRequest, decision: 'approved' | 'rejected') {
+    setBusy(req.id);
+    try {
+      if (!isMockMode()) await api.appointments.decide(req.id, decision === 'approved' ? 'approve' : 'reject');
+      setDecisions(prev => ({ ...prev, [req.id]: decision }));
+      if (!isMockMode()) await queryClient.invalidateQueries();
+      showToast(`Appointment for ${req.patientName} ${decision}${isMockMode() ? ' (demo only)' : ' and saved'}.`, 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to save decision', 'warning');
+    } finally { setBusy(null); }
   }
 
   return (
@@ -53,7 +62,7 @@ export default function AppointmentRequestList({
               return (
                 <li
                   key={req.id}
-                  className="flex items-center gap-3 py-3"
+                  className="flex flex-wrap sm:flex-nowrap items-center gap-3 py-3"
                   style={{
                     borderBottom: i < requests.length - 1 ? '1px solid #F1F5F9' : 'none',
                   }}
@@ -106,6 +115,7 @@ export default function AppointmentRequestList({
                     <div className="flex items-center gap-2 shrink-0 ml-1">
                       <button
                         type="button"
+                        disabled={busy !== null}
                         onClick={() => handleDecision(req, 'rejected')}
                         className="w-8 h-8 rounded-[6px] bg-[#F1F5F9] flex items-center justify-center hover:bg-[#FBECEA] hover:text-[#B71C1C] text-[#334155] transition-colors cursor-pointer"
                         title="Reject appointment"
@@ -115,6 +125,7 @@ export default function AppointmentRequestList({
                       </button>
                       <button
                         type="button"
+                        disabled={busy !== null}
                         onClick={() => handleDecision(req, 'approved')}
                         className="w-8 h-8 rounded-[6px] bg-[#F1F5F9] flex items-center justify-center hover:bg-[#EEF9F1] hover:text-[#09800F] text-[#334155] transition-colors cursor-pointer"
                         title="Approve appointment"

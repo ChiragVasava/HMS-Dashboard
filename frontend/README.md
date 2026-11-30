@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HMS 360 frontend
 
-## Getting Started
+The existing Figma-based Next.js dashboard is integrated with the NestJS API. Mock mode is disabled by default. See the [root README](../README.md) for database/backend setup and demo credentials.
 
-First, run the development server:
+From this directory on a new checkout:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Do not overwrite a configured local environment file. API origin: http://localhost:3001. Set NEXT_PUBLIC_USE_MOCK_DATA=false and rebuild if public environment variables change. Development command: `npm run dev`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The application is at http://localhost:3000. Login uses a real JWT, dashboard access is client-gated, all data requests are backend-authorized, and logout/account switches clear cached hospital data.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```powershell
+npm run typecheck
+npm run build
+npm run test:e2e
+npm audit
+```
 
-To learn more about Next.js, take a look at the following resources:
+Browser tests require both applications running, a current-day synthetic database seed, and installed Microsoft Edge. Run them after backend integration tests. Tests save real-data screenshots to [verification](../docs/verification).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [verification results](../docs/FRONTEND_VERIFICATION.md), [API handoff](../docs/FRONTEND_HANDOFF.md), and [technical decisions](../docs/TECHNICAL_DECISIONS.md). No pixel-perfect measurement, production deployment or medical document download is claimed.
